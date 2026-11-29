@@ -1,136 +1,153 @@
 "use client";
 
 import Link from "next/link";
-import { useGame } from "@/hooks/useGame";
-import { playPop } from "@/lib/audio";
-import {
-  asEffect,
-  EFFECT_STYLE,
-  KIND_LABEL,
-  KIND_ORDER,
-  SECRETS,
-  THEME_SWATCH,
-  UNLOCKS,
-  type ThemeId,
-  type SoundId,
-} from "@/lib/game";
+import { useCallback, useState, type ComponentType } from "react";
+import BrushStage from "@/components/BrushStage";
+import BubbleStage from "@/components/BubbleStage";
+import CrumpleStage from "@/components/CrumpleStage";
+import CutStage from "@/components/CutStage";
+import FoamStage from "@/components/FoamStage";
+import HUD from "@/components/HUD";
+import JellyStage from "@/components/JellyStage";
+import KeysStage from "@/components/KeysStage";
+import MarbleStage from "@/components/MarbleStage";
+import ObjectSwitcher from "@/components/ObjectSwitcher";
+import PagesStage from "@/components/PagesStage";
+import PushPopStage from "@/components/PushPopStage";
+import SandStage from "@/components/SandStage";
+import ScratchStage from "@/components/ScratchStage";
+import SlimeStage from "@/components/SlimeStage";
+import SqueezeStage from "@/components/SqueezeStage";
+import type { StageProps } from "@/components/stage";
+import WaterStage from "@/components/WaterStage";
+import WoodSoupStage from "@/components/WoodSoupStage";
+import ZipStage from "@/components/ZipStage";
+import WrapStage from "@/components/WrapStage";
+import { useGame, type TouchMode } from "@/hooks/useGame";
+import { playLevelUp, playSecret, setPan } from "@/lib/audio";
+import { asEffect, COMBO_WINDOW_MS, titleAt, xpToNext, type ObjectId } from "@/lib/game";
 
-export default function CollectionPage() {
-  const { save, select } = useGame();
+const STAGES: Record<ObjectId, ComponentType<StageProps>> = {
+  bubble: BubbleStage,
+  jelly: JellyStage,
+  sand: SandStage,
+  wrap: WrapStage,
+  slime: SlimeStage,
+  water: WaterStage,
+  pushpop: PushPopStage,
+  marble: MarbleStage,
+  keys: KeysStage,
+  squeeze: SqueezeStage,
+  brush: BrushStage,
+  cut: CutStage,
+  crumple: CrumpleStage,
+  scratch: ScratchStage,
+  foam: FoamStage,
+  woodsoup: WoodSoupStage,
+  zip: ZipStage,
+  pages: PagesStage,
+};
 
-  const ownedCount = UNLOCKS.filter((u) => u.level <= save.level).length;
-  const foundCount = SECRETS.filter((s) => save.found.includes(s.id)).length;
-  const total = UNLOCKS.length + SECRETS.length;
-  const currentEffect = asEffect(save.effect);
+const HINTS: Record<ObjectId, string> = {
+  bubble: "タップして割る。たまに光る泡が出るかも",
+  jelly: "長押しでつぶして、離すとぷるん",
+  sand: "指でなぞると砂が流れる。出した量だけ経験値が入る",
+  wrap: "なぞって、ぷちぷちを全部つぶす",
+  slime: "つかんでひっぱる。離すとぷるんと戻る",
+  water: "触れると波紋。なぞると連なる",
+  pushpop: "押しこんでぽこっ。なぞると一気に押せる。もう一度で戻る",
+  marble: "タップでビー玉を落とす",
+  keys: "キーを打つ。PCなら実際のキーボードでも鳴る",
+  squeeze: "長押しで握りこむ。ロウがパキパキ割れて、中身が出てくる",
+  brush: "指でなでるとブラシの音。左右の位置で聞こえ方が変わる（イヤホン推奨）",
+  cut: "なぞって削る。タップで切りこみ。素材も選べる",
+  crumple: "なぞって、くしゃくしゃに握りつぶす。素材も選べる",
+  scratch: "指で絵を描く。道具によってカリカリの音が変わる",
+  foam: "指でなぞって泡を消す。時間がたつと、また生えてくる",
+  woodsoup: "木のスプーンで、木のボールをかき混ぜる",
+  zip: "ジッパーのつまみをひっぱる。テープはなぞってはがす",
+  pages: "左右にスワイプ、または左右をタップでページをめくる",
+};
+
+export default function Home() {
+  const { save, ready, combo, notice, touch, discover } = useGame();
+  const [object, setObject] = useState<ObjectId>("bubble");
+
+  const handleTouch = useCallback(
+    (mode: TouchMode, amount?: number) => {
+      const r = touch(mode, amount);
+      if (r.leveledUp) setTimeout(playLevelUp, 120);
+      else if (r.secret) setTimeout(playSecret, 120);
+      return r;
+    },
+    [touch],
+  );
+
+  const handleDiscover = useCallback(
+    (id: string) => {
+      const r = discover(id);
+      if (r) setTimeout(r.leveledUp ? playLevelUp : playSecret, 150);
+    },
+    [discover],
+  );
+
+  const Stage = STAGES[object];
+
+  // 指の左右の位置を、音の左右の定位にする（イヤホンだと触った方から聞こえる）
+  const updatePan = (e: React.PointerEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    setPan(((e.clientX - r.left) / Math.max(r.width, 1)) * 1.7 - 0.85);
+  };
 
   return (
-    <main className="mx-auto min-h-dvh max-w-md px-5 py-6">
-      <Link href="/" className="text-sm text-white/70">
-        ← 触りにいく
-      </Link>
-      <h1 className="mt-4 text-2xl font-bold">コレクション</h1>
-      <p className="mt-1 text-sm text-white/60">
-        {ownedCount + foundCount} / {total} 集めた ・ 最高 {save.bestCombo} コンボ
-      </p>
+    <main className="mx-auto flex h-dvh max-w-md flex-col">
+      {combo >= 15 && <div className={combo >= 30 ? "zone-glow strong" : "zone-glow"} aria-hidden />}
 
-      {KIND_ORDER.map((kind) => {
-        const items = UNLOCKS.filter((u) => u.kind === kind);
-        const open = items.filter((u) => u.level <= save.level).length;
-        return (
-          <section key={kind} className="mt-8">
-            <h2 className="flex items-baseline justify-between text-lg font-bold">
-              {KIND_LABEL[kind]}
-              <span className="text-sm font-normal text-white/50">
-                {open} / {items.length}
-              </span>
-            </h2>
-            <ul className="mt-3 grid grid-cols-2 gap-3">
-              {items.map((u) => {
-                const unlocked = u.level <= save.level;
-                const inUse =
-                  (kind === "theme" && save.theme === u.id) || (kind === "effect" && currentEffect === u.id);
-                return (
-                  <li key={u.id} className={`rounded-2xl p-4 ${unlocked ? "bg-shade" : "bg-white/5"}`}>
-                    {unlocked ? (
-                      <>
-                        {kind === "theme" && (
-                          <div
-                            className="mb-2 h-8 rounded-lg border border-white/15"
-                            style={{ background: THEME_SWATCH[u.id as ThemeId] }}
-                          />
-                        )}
-                        {kind === "effect" && (
-                          <p className="mb-1 text-2xl text-film-pink" aria-hidden>
-                            {EFFECT_STYLE[u.id as keyof typeof EFFECT_STYLE].sample}
-                          </p>
-                        )}
-                        <p className="font-bold text-film-cyan">{u.name}</p>
-                        <p className="mt-1 text-sm text-white/70">{u.desc}</p>
+      <HUD
+        level={save.level}
+        title={titleAt(save.level)}
+        xp={save.xp}
+        need={xpToNext(save.level)}
+        combo={combo}
+        windowMs={COMBO_WINDOW_MS}
+      />
 
-                        {kind === "sound" && (
-                          <button
-                            type="button"
-                            onClick={() => playPop(u.id as SoundId, 1)}
-                            className="mt-3 rounded-full bg-white/10 px-3 py-1 text-sm focus-visible:outline-2 focus-visible:outline-film-lemon"
-                          >
-                            聴く
-                          </button>
-                        )}
-                        {(kind === "theme" || kind === "effect") &&
-                          (inUse ? (
-                            <p className="mt-3 text-sm text-film-lemon">つかっている</p>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => select(kind as "theme" | "effect", u.id)}
-                              className="mt-3 rounded-full bg-white/10 px-3 py-1 text-sm focus-visible:outline-2 focus-visible:outline-film-lemon"
-                            >
-                              つかう
-                            </button>
-                          ))}
-                      </>
-                    ) : (
-                      <>
-                        <p className="font-bold text-white/30">？？？</p>
-                        <p className="mt-1 text-sm text-white/40">Lv.{u.level} で解放</p>
-                      </>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        );
-      })}
+      <div
+        className="flex min-h-0 flex-1 flex-col"
+        onPointerDownCapture={updatePan}
+        onPointerMoveCapture={updatePan}
+      >
+        {ready ? (
+          <Stage
+            key={object}
+            onTouch={handleTouch}
+            onDiscover={handleDiscover}
+            effect={asEffect(save.effect)}
+          />
+        ) : (
+          <div className="flex-1" />
+        )}
+      </div>
 
-      <section className="mt-8">
-        <h2 className="flex items-baseline justify-between text-lg font-bold">
-          ひみつ
-          <span className="text-sm font-normal text-white/50">
-            {foundCount} / {SECRETS.length}
-          </span>
-        </h2>
-        <ul className="mt-3 grid grid-cols-2 gap-3">
-          {SECRETS.map((s) => {
-            const found = save.found.includes(s.id);
-            return (
-              <li key={s.id} className={`rounded-2xl p-4 ${found ? "bg-shade" : "bg-white/5"}`}>
-                {found ? (
-                  <>
-                    <p className="font-bold text-film-lemon">{s.name}</p>
-                    <p className="mt-1 text-sm text-white/70">{s.note}</p>
-                  </>
-                ) : (
-                  <>
-                    <p className="font-bold text-white/30">？？？</p>
-                    <p className="mt-1 text-sm text-white/40">ヒント: {s.hint}</p>
-                  </>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      </section>
+      <p className="px-5 pb-2 text-center text-sm text-white/50">{HINTS[object]}</p>
+      <ObjectSwitcher level={save.level} current={object} onSelect={setObject} />
+
+      <footer className="relative flex items-center justify-between px-5 pb-5 pt-2 text-sm text-white/70">
+        <p>{save.totalPops} 回さわった</p>
+        <Link href="/collection" className="rounded-full bg-shade px-4 py-2 text-foam">
+          コレクション
+        </Link>
+
+        {notice && (
+          <div
+            role="status"
+            className="toast-in absolute inset-x-5 bottom-20 rounded-2xl bg-shade px-4 py-3 text-foam shadow-lg"
+          >
+            <p className="font-bold">{notice.title}</p>
+            {notice.body && <p className="mt-1 text-sm text-film-cyan">{notice.body}</p>}
+          </div>
+        )}
+      </footer>
     </main>
   );
 }

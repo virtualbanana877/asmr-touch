@@ -669,43 +669,6 @@ export function playPageLand() {
   tone(c, t, 120, 70, 0.06, 0.2);
 }
 
-/* ---------- ロウが割れる / 低反発スクイーズ ---------- */
-/** ロウの破片がパキッと外れる鋭い一音 */
-export function playWaxSnap() {
-  const c = getCtx();
-  if (!c) return;
-  const t = c.currentTime;
-  hiss(c, t, "highpass", 3500, 0.9, 0.018, 0.6);
-  tone(c, t, 2200, 700, 0.03, 0.3);
-}
-/** 押しこんでいる間の、ふかふかのつぶれる音 */
-export function startMemFoam() {
-  return noiseStream(
-    [
-      { type: "lowpass", freq: 900, q: 0.5 },
-      { type: "bandpass", freq: 400, q: 0.6 },
-    ],
-    0.4,
-    1,
-    (l) => 300 + l * 400,
-  );
-}
-/** 押しはじめの「ぐにゅ」。中の小さな気泡がつぶれる音も混ざる */
-export function playMemPress() {
-  const c = getCtx();
-  if (!c) return;
-  const t = c.currentTime;
-  hiss(c, t, "lowpass", 700, 0.7, 0.12, 0.25);
-  tone(c, t, 130, 90, 0.15, 0.2);
-  for (let i = 0; i < 3; i++) hiss(c, t + Math.random() * 0.12, "highpass", 4000, 0.8, 0.01, 0.08);
-}
-/** 指を離すと、空気を吸いこんでゆっくり戻る */
-export function playMemRise() {
-  const c = getCtx();
-  if (!c) return;
-  hiss(c, c.currentTime, "bandpass", 500, 0.8, 0.6, 0.15);
-}
-
 /* ---------- ごほうび ---------- */
 export function playLevelUp() {
   const c = getCtx();

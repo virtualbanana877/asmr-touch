@@ -2,7 +2,7 @@ export const COMBO_WINDOW_MS = 1500;
 
 export const PALETTE = ["#f4b6d2", "#8fe3e0", "#b9a7f5", "#ffe9a8"] as const;
 
-export type ObjectId = "bubble" | "jelly" | "sand" | "wrap" | "slime" | "water" | "pushpop" | "marble" | "keys" | "squeeze" | "brush" | "cut" | "crumple" | "scratch" | "foam" | "woodsoup" | "zip" | "pages" | "memfoam";
+export type ObjectId = "bubble" | "jelly" | "sand" | "wrap" | "slime" | "water" | "pushpop" | "marble" | "keys" | "squeeze" | "brush" | "cut" | "crumple" | "scratch" | "foam" | "woodsoup" | "zip" | "pages";
 export type SoundId =
   | "soft" | "deep" | "glass" | "drop" | "pluck" | "crackle" | "chime" | "wood" | "sparkle" | "harp";
 export type ThemeId = "night" | "dawn" | "forest" | "aurora" | "sakura" | "galaxy";
@@ -34,7 +34,6 @@ export const UNLOCKS: Unlock[] = [
   { id: "t1", kind: "title", name: "はじめの一粒", desc: "最初の称号", level: 1 },
 
   { id: "deep", kind: "sound", name: "ぽこん", desc: "丸くて低い、水っぽい音", level: 2 },
-  { id: "memfoam", kind: "object", name: "低反発スクイーズ", desc: "ゆっくり沈んで、ゆっくり戻る", level: 2 },
   { id: "jelly", kind: "object", name: "ゼリー", desc: "長押しでつぶして、離すとぷるん", level: 3 },
   { id: "glass", kind: "sound", name: "きらん", desc: "ガラスのような高い余韻", level: 4 },
   { id: "foam", kind: "object", name: "ふわふわ泡", desc: "なぞって消すと、しゅわしゅわ", level: 4 },
@@ -102,7 +101,6 @@ export const SECRETS: Secret[] = [
   { id: "zipfull", name: "全開", hint: "端から端まで", note: "ジッパーを端まで開けきった。" },
   { id: "tapes", name: "はがし職人", hint: "貼ってあるものを、ぜんぶ", note: "テープを全部はがした。" },
   { id: "bookend", name: "さいごのページ", hint: "めくり続けた、その先", note: "本を最後のページまでめくった。" },
-  { id: "dentall", name: "ぜんぶ、へこませた", hint: "ふかふかを、まんべんなく沈める", note: "低反発スクイーズを、ほとんど全面へこませた。" },
 ];
 export const SECRET_XP = 20;
 
