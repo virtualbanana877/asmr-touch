@@ -2,7 +2,7 @@ export const COMBO_WINDOW_MS = 1500;
 
 export const PALETTE = ["#f4b6d2", "#8fe3e0", "#b9a7f5", "#ffe9a8"] as const;
 
-export type ObjectId = "bubble" | "jelly" | "sand" | "wrap" | "slime" | "water" | "pushpop" | "marble" | "keys" | "squeeze" | "brush" | "cut" | "crumple" | "scratch" | "foam" | "woodsoup" | "zip" | "pages" | "memfoam";
+export type ObjectId = "bubble" | "jelly" | "sand" | "wrap" | "slime" | "water" | "pushpop" | "marble" | "keys" | "squeeze" | "brush" | "cut" | "crumple" | "scratch" | "foam" | "woodsoup" | "zip" | "pages" | "memfoam" | "crystal";
 export type SoundId =
   | "soft" | "deep" | "glass" | "drop" | "pluck" | "crackle" | "chime" | "wood" | "sparkle" | "harp";
 export type ThemeId = "night" | "dawn" | "forest" | "aurora" | "sakura" | "galaxy";
@@ -74,6 +74,7 @@ export const UNLOCKS: Unlock[] = [
   { id: "pages", kind: "object", name: "本のページ", desc: "ぱらぱらめくる紙の音", level: 19 },
   { id: "harp", kind: "sound", name: "ぽろろん", desc: "ハープのような駆け上がり", level: 20 },
   { id: "t20", kind: "title", name: "いやしの達人", desc: "まわりまで静かになる", level: 20 },
+  { id: "crystal", kind: "object", name: "クリスタルフルーツ", desc: "飴の殻がパリッと割れて、果肉がじゅわっ", level: 21 },
   { id: "galaxy", kind: "theme", name: "ほしぞら", desc: "星が瞬く夜空", level: 22 },
   { id: "t24", kind: "title", name: "ぷちぷちの神さま", desc: "すべてを触りつくした", level: 24 },
 ];
@@ -103,6 +104,7 @@ export const SECRETS: Secret[] = [
   { id: "tapes", name: "はがし職人", hint: "貼ってあるものを、ぜんぶ", note: "テープを全部はがした。" },
   { id: "bookend", name: "さいごのページ", hint: "めくり続けた、その先", note: "本を最後のページまでめくった。" },
   { id: "dentall", name: "ぜんぶ、へこませた", hint: "ふかふかを、まんべんなく沈める", note: "低反発スクイーズを、ほとんど全面へこませた。" },
+  { id: "crystal", name: "ぜんぶ、じゅわっ", hint: "串の果物を、ひとつ残らず", note: "クリスタルフルーツを、1本ぶん全部楽しんだ。" },
 ];
 export const SECRET_XP = 20;
 

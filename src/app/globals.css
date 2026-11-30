@@ -174,7 +174,7 @@ html[data-theme="galaxy"] body {
 
 .toast-in { animation: toast-in 0.3s ease-out both; }
 @keyframes toast-in {
-  from { transform: translateY(12px); opacity: 0; }
+  from { transform: translateY(-12px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
 }
 
@@ -419,4 +419,55 @@ html[data-theme="galaxy"] body {
   text-align: center;
   font-size: 10px;
   color: rgba(107, 98, 84, 0.7);
+}
+
+/* ---------- クリスタルフルーツ ---------- */
+.skewer {
+  position: absolute;
+  left: 50%;
+  width: 6px;
+  margin-left: -3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #c9a46a, #e3c590, #b8935a);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+.fruit {
+  position: relative;
+  width: clamp(54px, 15vh, 72px);
+  aspect-ratio: 1;
+  cursor: pointer;
+  touch-action: none;
+}
+.fruit:focus-visible {
+  outline: 3px solid var(--color-film-lemon);
+  outline-offset: 4px;
+  border-radius: 9999px;
+}
+.fruit-core {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  box-shadow:
+    inset 0 -6px 10px rgba(0, 0, 0, 0.22),
+    0 3px 8px rgba(0, 0, 0, 0.25);
+  transition: transform 0.14s ease-out, opacity 0.2s;
+}
+.fruit-juice {
+  position: absolute;
+  inset: -6px;
+  border-radius: 9999px;
+  pointer-events: none;
+}
+.fruit-shell {
+  position: absolute;
+  inset: -3px;
+  border-radius: 9999px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.95) 0 7%, transparent 17%),
+    radial-gradient(circle at 50% 55%, rgba(255, 226, 170, 0.22), rgba(255, 206, 120, 0.5));
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  box-shadow:
+    inset 0 0 14px rgba(255, 255, 255, 0.55),
+    0 0 10px rgba(255, 214, 140, 0.35);
 }

@@ -5,6 +5,7 @@ import { useCallback, useState, type ComponentType } from "react";
 import BrushStage from "@/components/BrushStage";
 import BubbleStage from "@/components/BubbleStage";
 import CrumpleStage from "@/components/CrumpleStage";
+import CrystalStage from "@/components/CrystalStage";
 import CutStage from "@/components/CutStage";
 import FoamStage from "@/components/FoamStage";
 import HUD from "@/components/HUD";
@@ -48,6 +49,7 @@ const STAGES: Record<ObjectId, ComponentType<StageProps>> = {
   zip: ZipStage,
   pages: PagesStage,
   memfoam: MemFoamStage,
+  crystal: CrystalStage,
 };
 
 const HINTS: Record<ObjectId, string> = {
@@ -70,6 +72,7 @@ const HINTS: Record<ObjectId, string> = {
   zip: "ジッパーのつまみをひっぱる。テープはなぞってはがす",
   pages: "左右にスワイプ、または左右をタップでページをめくる",
   memfoam: "指で押しこむと、ゆっくり沈んで、ゆっくり戻る",
+  crystal: "飴の殻をタップして割って、中の果物もつぶす。果物も選べる",
 };
 
 export default function Home() {
@@ -106,6 +109,16 @@ export default function Home() {
     <main className="mx-auto flex h-dvh max-w-md flex-col">
       {combo >= 15 && <div className={combo >= 30 ? "zone-glow strong" : "zone-glow"} aria-hidden />}
 
+      {/* レベルアップなどのお知らせ。上に出して、下の切り替えボタンをさえぎらない。触っても素通りする */}
+      {notice && (
+        <div className="pointer-events-none fixed inset-x-0 top-3 z-50 mx-auto max-w-md px-5">
+          <div role="status" className="toast-in rounded-2xl bg-shade/95 px-4 py-3 text-foam shadow-lg">
+            <p className="font-bold">{notice.title}</p>
+            {notice.body && <p className="mt-1 text-sm text-film-cyan">{notice.body}</p>}
+          </div>
+        </div>
+      )}
+
       <HUD
         level={save.level}
         title={titleAt(save.level)}
@@ -140,16 +153,6 @@ export default function Home() {
         <Link href="/collection" className="rounded-full bg-shade px-4 py-2 text-foam">
           コレクション
         </Link>
-
-        {notice && (
-          <div
-            role="status"
-            className="toast-in absolute inset-x-5 bottom-20 rounded-2xl bg-shade px-4 py-3 text-foam shadow-lg"
-          >
-            <p className="font-bold">{notice.title}</p>
-            {notice.body && <p className="mt-1 text-sm text-film-cyan">{notice.body}</p>}
-          </div>
-        )}
       </footer>
     </main>
   );

@@ -286,5 +286,26 @@ export function useParticles(effect: EffectId = "droplet") {
     startLoop.current();
   }, []);
 
-  return { containerRef, canvasRef, burst, sparkle, ripple, chips };
+  /** 色を指定できる、丸いしずく（果汁など） */
+  const splash = useCallback((x: number, y: number, count: number, color: string) => {
+    const list = particles.current;
+    for (let i = 0; i < count; i++) {
+      list.push(
+        P({
+          x, y,
+          vx: rand(-160, 160),
+          vy: rand(-260, -80),
+          r: rand(2, 5),
+          age: 0,
+          life: rand(0.5, 0.9),
+          color,
+          kind: "drop",
+        }),
+      );
+    }
+    trim();
+    startLoop.current();
+  }, []);
+
+  return { containerRef, canvasRef, burst, sparkle, ripple, chips, splash };
 }

@@ -706,6 +706,48 @@ export function playMemRise() {
   hiss(c, c.currentTime, "bandpass", 500, 0.8, 0.6, 0.15);
 }
 
+/* ---------- クリスタルフルーツ ---------- */
+/** 飴の殻にひびが入る「ぴしっ」。rate は果物ごとの音の高さ */
+export function playCandyCrack(rate: number) {
+  const c = getCtx();
+  if (!c) return;
+  const t = c.currentTime;
+  hiss(c, t, "highpass", 5000 + Math.random() * 1500, 0.9, 0.015, 0.35);
+  tone(c, t, 2800 * rate, 1800 * rate, 0.02, 0.2);
+}
+/** 飴の殻がパリッと割れて、かけらが散る */
+export function playCandyBreak(rate: number) {
+  const c = getCtx();
+  if (!c) return;
+  const t = c.currentTime;
+  hiss(c, t, "highpass", 4000, 0.9, 0.03, 0.6);
+  tone(c, t, 3200 * rate, 900 * rate, 0.05, 0.35);
+  tone(c, t + 0.01, 4800 * rate, 2400 * rate, 0.04, 0.2);
+  // 小さなかけらが転がる「ちりちり」
+  for (let i = 0; i < 5; i++) {
+    const at = t + 0.03 + Math.random() * 0.17;
+    const f = 3500 + Math.random() * 3000;
+    tone(c, at, f, f * 0.8, 0.03, 0.08);
+    hiss(c, at, "highpass", 7000, 0.8, 0.02, 0.06);
+  }
+}
+/** 果肉がつぶれて果汁があふれる。strong は最後のはじける音 */
+export function playJuice(strong: boolean, rate: number) {
+  const c = getCtx();
+  if (!c) return;
+  const t = c.currentTime;
+  hiss(c, t, "bandpass", 900 * rate, 1.2, strong ? 0.2 : 0.12, strong ? 0.4 : 0.3);
+  tone(c, t, 300 * rate, 160 * rate, 0.1, strong ? 0.3 : 0.2);
+  if (strong) {
+    for (let i = 0; i < 5; i++) {
+      const at = t + Math.random() * 0.15;
+      const f = 400 + Math.random() * 500;
+      tone(c, at, f, f * 1.6, 0.04, 0.12);
+    }
+    hiss(c, t, "lowpass", 1500, 0.8, 0.15, 0.3);
+  }
+}
+
 /* ---------- ごほうび ---------- */
 export function playLevelUp() {
   const c = getCtx();
