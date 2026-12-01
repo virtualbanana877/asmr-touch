@@ -1,10 +1,17 @@
 // 効果音はすべてコード内で合成しています（録音素材・既存曲のフレーズは使っていません）。
 import type { SoundId } from "./game";
+import { getSettings, subscribeSettings } from "./settings";
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let noise: AudioBuffer | null = null;
 let loop: AudioBuffer | null = null;
+
+/** 全体の音量。ミュートのときは0 */
+const masterGain = () => {
+  const s = getSettings();
+  return s.muted ? 0 : s.volume;
+};
 
 /** 鳴り続ける音（砂・スライム）。止め忘れを防ぐため一括で止められるようにしておく */
 type Stream = { set(level: number): void; stop(): void };
@@ -18,7 +25,7 @@ export type AudioStream = Stream;
 let curPan = 0;
 /** -1(左) 〜 1(右)。次に鳴る音と、鳴り続けている音に反映される */
 export function setPan(p: number) {
-  curPan = Math.max(-1, Math.min(1, p));
+  curPan = getSettings().stereo ? Math.max(-1, Math.min(1, p)) : 0;
 }
 function makePanner(c: AudioContext): StereoPannerNode | null {
   return typeof c.createStereoPanner === "function" ? c.createStereoPanner() : null;
@@ -42,9 +49,13 @@ function getCtx(): AudioContext | null {
     if (!AC) return null;
     ctx = new AC();
     master = ctx.createGain();
-    master.gain.value = 0.7;
+    master.gain.value = masterGain();
     master.connect(ctx.destination);
     // 別のタブに移ったら、鳴り続ける音を止めて、音声そのものも止める（戻ると次の操作で再開）
+    // 設定画面で音量やミュートを変えたら、すぐ反映する
+    subscribeSettings(() => {
+      if (master) master.gain.value = masterGain();
+    });
     const created = ctx;
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) {

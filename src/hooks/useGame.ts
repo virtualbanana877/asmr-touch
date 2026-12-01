@@ -11,6 +11,7 @@ import {
   type Unlock,
 } from "@/lib/game";
 import { DEFAULT_SAVE, loadSave, writeSave, type SaveData } from "@/lib/storage";
+import { useSettings } from "./useSettings";
 
 export type Notice = { title: string; body?: string };
 /** tap: 触った瞬間（コンボ+1） / hold: 押し続け・なぞり・ボーナス（コンボ維持＋XP） */
@@ -63,6 +64,12 @@ export function useGame() {
   useEffect(() => {
     document.documentElement.dataset.theme = save.theme;
   }, [save.theme]);
+
+  // 「演出をひかえめにする」の設定をhtml要素の属性で伝える（CSSが読む）
+  const { settings } = useSettings();
+  useEffect(() => {
+    document.documentElement.dataset.reduce = settings.reduce ? "1" : "0";
+  }, [settings.reduce]);
 
   useEffect(() => {
     if (!notice) return;

@@ -471,3 +471,13 @@ html[data-theme="galaxy"] body {
     inset 0 0 14px rgba(255, 255, 255, 0.55),
     0 0 10px rgba(255, 214, 140, 0.35);
 }
+
+/* ---------- 設定「演出をひかえめにする」 ---------- */
+html[data-reduce="1"] body { animation: none !important; }
+html[data-reduce="1"] .zone-glow { display: none; }
+html[data-reduce="1"] .bubble,
+html[data-reduce="1"] .bubble.golden { animation: bubble-in 0.01s both; }
+html[data-reduce="1"] .jelly,
+html[data-reduce="1"] .jelly[data-phase="release"] { animation: none; }
+html[data-reduce="1"] .combo-num,
+html[data-reduce="1"] .toast-in { animation: none; }

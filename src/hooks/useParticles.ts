@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import { EFFECT_STYLE, PALETTE, type EffectId, type Shape } from "@/lib/game";
+import { getSettings } from "@/lib/settings";
 
 type Particle = {
   x: number;
@@ -180,7 +181,8 @@ export function useParticles(effect: EffectId = "droplet") {
   const burst = useCallback((x: number, y: number, combo: number, size: number) => {
     const list = particles.current;
     const style = EFFECT_STYLE[effectRef.current];
-    const n = Math.min(12 + combo * 2, 56);
+    const reduce = getSettings().reduce;
+    const n = Math.max(4, Math.round(Math.min(12 + combo * 2, 56) * (reduce ? 0.35 : 1)));
     for (let i = 0; i < n; i++) {
       const a = rand(0, Math.PI * 2);
       const s = rand(90, 260) + Math.min(combo, 20) * 6;
@@ -203,7 +205,7 @@ export function useParticles(effect: EffectId = "droplet") {
     if (combo >= 10) {
       list.push(P({ x, y, vx: 0, vy: 0, r: size * 1.2, age: 0, life: 0.65, color: PALETTE[1], kind: "ring" }));
     }
-    if (combo >= 20) {
+    if (combo >= 20 && !reduce) {
       for (let i = 0; i < 8; i++) {
         const a = (i / 8) * Math.PI * 2 + rand(-0.2, 0.2);
         const s = rand(120, 220);
@@ -226,9 +228,10 @@ export function useParticles(effect: EffectId = "droplet") {
   }, []);
 
   /** 小さなしずく（ゼリー・ぷちぷち用） */
-  const sparkle = useCallback((x: number, y: number, count: number) => {
+  const sparkle = useCallback((x: number, y: number, rawCount: number) => {
     const list = particles.current;
     const style = EFFECT_STYLE[effectRef.current];
+    const count = getSettings().reduce ? Math.ceil(rawCount * 0.4) : rawCount;
     for (let i = 0; i < count; i++) {
       const a = rand(0, Math.PI * 2);
       const s = rand(40, 150);

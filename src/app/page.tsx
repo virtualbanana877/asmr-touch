@@ -150,9 +150,14 @@ export default function Home() {
 
       <footer className="relative flex items-center justify-between px-5 pb-5 pt-2 text-sm text-white/70">
         <p>{save.totalPops} 回さわった</p>
-        <Link href="/collection" className="rounded-full bg-shade px-4 py-2 text-foam">
-          コレクション
-        </Link>
+        <div className="flex gap-2">
+          <Link href="/settings" className="rounded-full bg-shade px-4 py-2 text-foam">
+            設定
+          </Link>
+          <Link href="/collection" className="rounded-full bg-shade px-4 py-2 text-foam">
+            コレクション
+          </Link>
+        </div>
       </footer>
     </main>
   );
