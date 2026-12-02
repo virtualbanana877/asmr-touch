@@ -2,7 +2,14 @@
 
 import { useEffect, useRef } from "react";
 import { useOnHidden } from "@/hooks/useOnHidden";
-import { playMemPress, playMemRise, startMemFoam, stopAllStreams, type AudioStream } from "@/lib/audio";
+import {
+  playMemPeel,
+  playMemPress,
+  playMemRise,
+  startMemFoam,
+  stopAllStreams,
+  type AudioStream,
+} from "@/lib/audio";
 import type { StageProps } from "./stage";
 
 const GW = 72; // へこみを記録する格子の大きさ
@@ -18,6 +25,7 @@ export default function MemFoamStage({ onTouch, onDiscover }: StageProps) {
   const pointer = useRef<{ x: number; y: number; id: number; t: number } | null>(null);
   const press = useRef(0); // 押しこみの深さ（押している間にゆっくり増える）
   const paid = useRef(false);
+  const downAt = useRef(0); // 押しはじめた時刻
   const wake = useRef<() => void>(() => {});
   const stream = useRef<AudioStream | null>(null);
   const timer = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
@@ -211,7 +219,12 @@ export default function MemFoamStage({ onTouch, onDiscover }: StageProps) {
   };
 
   const end = () => {
-    if (pointer.current && press.current > 0.3) playMemRise(); // 指を離すと、すう…と戻りはじめる
+    if (pointer.current && press.current > 0.15) {
+      // 指にはりついていたスクイーズが、はなれる「ぺり…ぺり…ぺちっ」。深く長く押すほど、長くはりつく
+      const held = Math.min(performance.now() - downAt.current, 1500) / 1500;
+      playMemPeel(Math.min(1, press.current * 0.6 + held * 0.4));
+      if (press.current > 0.3) playMemRise(); // そのあと、すう…と戻りはじめる
+    }
     pointer.current = null;
     press.current = 0;
     clearInterval(timer.current);
@@ -236,6 +249,7 @@ export default function MemFoamStage({ onTouch, onDiscover }: StageProps) {
         pointer.current = { ...p, id: e.pointerId, t: performance.now() };
         press.current = 0;
         paid.current = false;
+        downAt.current = performance.now();
         lastMove.current = performance.now();
         clearInterval(timer.current);
         stream.current?.stop();

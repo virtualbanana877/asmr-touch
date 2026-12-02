@@ -709,6 +709,30 @@ export function playMemPress() {
   hiss(c, t, "lowpass", 700, 0.7, 0.12, 0.25);
   tone(c, t, 130, 90, 0.15, 0.2);
   for (let i = 0; i < 3; i++) hiss(c, t + Math.random() * 0.12, "highpass", 4000, 0.8, 0.01, 0.08);
+  hiss(c, t, "bandpass", 1800, 1, 0.02, 0.15); // 指がぺたっとくっつく
+}
+/**
+ * 指にはりついていたスクイーズが、はなれる「ぺり…ぺり…ぺちっ」。
+ * strength は 0〜1。深く長く押しこんだほど、長くはりついて、ゆっくりはがれる
+ */
+export function playMemPeel(strength: number) {
+  const c = getCtx();
+  if (!c) return;
+  const t = c.currentTime;
+  const s = Math.min(1, Math.max(0, strength));
+  const n = 3 + Math.round(s * 6); // 小さな「ぺり」の数
+  const span = 0.08 + s * 0.22; // はがれきるまでの長さ（秒）
+  for (let k = 0; k < n; k++) {
+    // はがれるにつれて、間がつまっていく
+    const at = t + span * (1 - Math.pow(1 - k / n, 1.6));
+    const f = 2200 + k * 160 + Math.random() * 400; // だんだん高くなる
+    hiss(c, at, "bandpass", f, 1.2, 0.012, 0.12 + 0.12 * s);
+    tone(c, at, 900 + Math.random() * 500 + k * 60, 600, 0.01, 0.06);
+  }
+  // 最後に、完全にはなれる「ぺちっ」
+  const snap = t + span + 0.02;
+  hiss(c, snap, "highpass", 3500, 0.9, 0.02, 0.25 + 0.2 * s);
+  tone(c, snap, 1800, 900, 0.02, 0.18 + 0.1 * s);
 }
 /** 指を離すと、空気を吸いこんでゆっくり戻る */
 export function playMemRise() {
